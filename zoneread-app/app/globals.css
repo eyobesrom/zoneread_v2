@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { margin: 0; background: #F6F8FB; color: #1E2733; }
+* { box-sizing: border-box; }
+
+/* Display: broadcast-grade grotesque. Reads like a lower-third, not a landing page. */
+.font-display { font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; letter-spacing: -0.02em; }
+/* Labels, eyebrows, data. Named 'mono' for history only — IBM Plex Mono was retired
+   in the Google-clean pass and this now resolves to Archivo. Don't put a monospace
+   face back behind this token: terminal type said "for engineers" and the buyer is a parent. */
+.font-mono { font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.01em; }
+/* Anything read as language: translations, contract text, contract excerpts. */
+.zr-read { font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif; }
+
+@keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: riseIn .5s ease both; }
+/* --- Film Room: the read-line sweeps, marks land behind it, notes dock in --- */
+@keyframes zrSweep {
+  0%   { transform: translateY(0);     opacity: 0; }
+  6%   { opacity: 1; }
+  94%  { opacity: 1; }
+  100% { transform: translateY(var(--zr-sweep, 300px)); opacity: 0; }
+}
+@keyframes zrMark {
+  from { background-size: 0% 100%; border-bottom-color: transparent; }
+  to   { background-size: 100% 100%; }
+}
+@keyframes zrDock { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+.zr-readline { animation: zrSweep 2.9s cubic-bezier(.4,0,.2,1) both; }
+.zr-mark { background-repeat: no-repeat; background-size: 0% 100%; animation: zrMark .5s ease both; }
+.zr-dock { animation: zrDock .45s ease both; }
+.zr-film { background-image: repeating-linear-gradient(180deg, rgba(255,255,255,.028) 0 1px, transparent 1px 46px); }
+
+/* --- Quality floor --- */
+:focus-visible { outline: 2px solid #E8B93B; outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  *, html { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .zr-mark { background-size: 100% 100% !important; }
+  .zr-readline { display: none !important; }
+}
