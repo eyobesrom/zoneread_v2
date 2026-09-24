@@ -1,0 +1,154 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+
+export function MembershipCard({
+  active,
+  comped = false,
+  priceLabel,
+}: {
+  active: boolean;
+  comped?: boolean;
+  priceLabel: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  const go = async (path: string, body?: any) => {
+    setBusy(true);
+    setMsg("");
+    try {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      setMsg(data.error || "Payments aren't configured yet.");
+    } catch (e: any) {
+      setMsg(e?.message || "Something went wrong.");
+    }
+    setBusy(false);
+  };
+
+  // Founding access: billing isn't wired yet, so the full experience is on with nothing
+  // to manage. No Stripe portal button here, there's no subscription behind it.
+  if (comped) {
+    return (
+      <div className="bg-[#F1F8F7] border border-teal/40 rounded-2xl px-5 py-4.5 mb-7">
+        <span className="bg-[#EAF6EF] text-[#1B7A50] text-2xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+          Founding access
+        </span>
+        <div className="text-sm text-ink mt-2.5 leading-relaxed">
+          Your Deal File is fully open &mdash; unlimited reads, deadline and rule-change alerts, and
+          chat with your deals. Nothing to pay while ZoneRead is in its founding period.
+        </div>
+      </div>
+    );
+  }
+
+  if (active) {
+    return (
+      <div className="bg-[#F1F8F7] border border-teal/40 rounded-2xl px-5 py-4.5 mb-7">
+        <div className="flex justify-between items-center gap-2.5 flex-wrap">
+          <div>
+            <span className="bg-[#EAF6EF] text-[#1B7A50] text-2xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+              Active member
+            </span>
+            <div className="text-sm text-ink mt-2">
+              Your Deal File is active: unlimited reads, deadline and rule-change alerts, and chat
+              with your deals are all on.
+            </div>
+          </div>
+          <button
+            onClick={() => go("/api/stripe/portal")}
+            disabled={busy}
+            className="border border-line text-muted rounded-full px-4 py-2 text-sm font-semibold"
+          >
+            Manage billing
+          </button>
+        </div>
+        {msg && <div className="text-xs text-warn mt-2">{msg}</div>}
+      </div>
+    );
+  }
+
+  // No active subscription: present the Deal File subscription as the product. The
+  // free preview is the entry (on the scanner); everything past it is the subscription.
+  return (
+    <div className="bg-card border border-line border-t-[3px] border-t-gold rounded-2xl px-6 pt-5 pb-5.5 mb-7">
+      <div className="font-mono text-2xs text-faint font-semibold uppercase tracking-[0.12em] mb-2">
+        Your NIL home
+      </div>
+      <div className="flex justify-between items-baseline gap-3 flex-wrap">
+        <h2 className="font-display text-xl font-bold m-0 text-navy">The Deal File</h2>
+        <div className="flex items-baseline gap-1.5">
+          <span className="font-display text-2xl font-bold text-navy">{priceLabel}</span>
+          <span className="text-sm text-muted">per month</span>
+        </div>
+      </div>
+      <p className="zr-read text-base text-muted leading-relaxed mt-2.5 mb-4 max-w-xl">
+        See a free preview of any deal &mdash; the overall read and the most serious flag &mdash;
+        with no account. The subscription unlocks the full read on every deal and keeps them all on
+        track.
+      </p>
+      <div className="flex gap-2.5 flex-wrap items-center mb-4.5">
+        <Link
+          href="/scanner"
+          className="border border-navy text-navy rounded-lg px-6 py-3 text-base font-bold min-h-[46px] inline-flex items-center"
+        >
+          Try a free preview
+        </Link>
+        <button
+          onClick={() => go("/api/stripe/checkout")}
+          disabled={busy}
+          className="bg-gold text-golddark rounded-lg px-6 py-3 text-base font-bold min-h-[46px]"
+        >
+          {busy ? "Opening checkout…" : `Start your Deal File · ${priceLabel}/mo`}
+        </button>
+      </div>
+      <div className="border-t border-line pt-3.5">
+        <div className="font-mono text-2xs text-faint font-semibold uppercase tracking-[0.1em] mb-2.5">
+          What the subscription includes
+        </div>
+        <div className="grid gap-1.5">
+          {[
+            "Every deliverable and deadline pulled onto a calendar, with reminders",
+            "Rule-change watch for your state, and chat with your deals",
+            "One home for every deal you sign, yours to keep",
+            "Unlimited full reads: every clause translated, every flag ranked",
+            "An eligibility check against your state's rules",
+          ].map((x) => (
+            <div key={x} className="flex gap-2.5 items-start">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="mt-1 shrink-0"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20 6L9 17l-5-5"
+                  stroke="#198663"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="zr-read text-base text-ink leading-snug">{x}</span>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-faint mt-3.5 leading-relaxed">
+          Free preview on every deal, always. Cancel anytime.
+        </p>
+      </div>
+      {msg && <div className="text-xs text-warn mt-2.5">{msg}</div>}
+    </div>
+  );
+}

@@ -1,0 +1,40 @@
+{
+  "name": "zoneread-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "npm run sync && npm run legal && npm run lane && npm run guardrail && npm run scan-test && npm run parity && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "lane": "node scripts/lane-audit.js app components",
+    "parity": "node scripts/parity.js",
+    "guardrail": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/guardrail-test.mjs",
+    "sync": "node scripts/sync-check.mjs",
+    "scan-test": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/scan-contract-test.mjs",
+    "legal:stamp": "node scripts/legal-stamp.js --write",
+    "legal": "node scripts/legal-stamp.js",
+    "format": "prettier --write \"app/**/*.{ts,tsx}\" \"components/**/*.tsx\" \"lib/**/*.ts\" \"*.ts\""
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "^2.45.4",
+    "next": "14.2.15",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "stripe": "^16.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "prettier": "^3.3.3",
+    "tailwindcss": "^3.4.13",
+    "typescript": "^5.6.2"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
